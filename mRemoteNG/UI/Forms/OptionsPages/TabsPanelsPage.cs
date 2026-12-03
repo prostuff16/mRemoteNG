@@ -33,6 +33,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkAlwaysShowPanelSelectionDlg.Text = Language.AlwaysShowPanelSelection;
             chkCreateEmptyPanelOnStart.Text = Language.CreateEmptyPanelOnStartUp;
             lblPanelName.Text = $@"{Language.PanelName}:";
+            chkSendToScreenRdpFullscreen.Text = Language.SendToScreenUsesRdpFullscreen;
             chkMoveOffscreenPanelsIntoView.Text = Language.MoveOffscreenPanelsIntoView;
         }
 
@@ -48,6 +49,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkAlwaysShowPanelSelectionDlg.Checked = Settings.Default.AlwaysShowPanelSelectionDlg;
             chkCreateEmptyPanelOnStart.Checked = Settings.Default.CreateEmptyPanelOnStartUp;
             txtBoxPanelName.Text = Settings.Default.StartUpPanelName;
+            chkSendToScreenRdpFullscreen.Checked = Settings.Default.SendToScreenRdpFullscreen;
             chkMoveOffscreenPanelsIntoView.Checked = Settings.Default.MoveOffscreenPanelsIntoView;
             UpdatePanelNameTextBox();
         }
@@ -68,6 +70,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Settings.Default.AlwaysShowPanelSelectionDlg = chkAlwaysShowPanelSelectionDlg.Checked;
             Settings.Default.CreateEmptyPanelOnStartUp = chkCreateEmptyPanelOnStart.Checked;
             Settings.Default.StartUpPanelName = txtBoxPanelName.Text;
+            Settings.Default.SendToScreenRdpFullscreen = chkSendToScreenRdpFullscreen.Checked;
 
             Settings.Default.MoveOffscreenPanelsIntoView = chkMoveOffscreenPanelsIntoView.Checked;
             // Rescue anything that is already lost as soon as the option is turned on
