@@ -188,6 +188,7 @@ namespace mRemoteNG.UI.Forms
 
             _advancedWindowMenu.BuildAdditionalMenuItems();
             SystemEvents.DisplaySettingsChanged += _advancedWindowMenu.OnDisplayChanged;
+            FloatingPanelRecovery.WatchDisplayChanges(pnlDock);
             ApplyLanguage();
 
             Opacity = 1;
@@ -338,6 +339,8 @@ namespace mRemoteNG.UI.Forms
 
         private async void frmMain_Shown(object sender, EventArgs e)
         {
+            // Floating windows restored from the saved layout may sit on a monitor that is no longer connected
+            FloatingPanelRecovery.MoveOffscreenWindowsIntoViewIfEnabled(pnlDock);
             PromptForUpdatesPreference();
             await CheckForUpdates();
         }

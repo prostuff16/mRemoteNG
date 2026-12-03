@@ -15,6 +15,7 @@ using mRemoteNG.Properties;
 using mRemoteNG.Themes;
 using mRemoteNG.Tools;
 using mRemoteNG.UI.Forms;
+using mRemoteNG.UI.Panels;
 using mRemoteNG.UI.Tabs;
 using mRemoteNG.UI.TaskDialog;
 using WeifenLuo.WinFormsUI.Docking;
@@ -144,6 +145,8 @@ namespace mRemoteNG.UI.Window
 
                 //Show the tab
                 conTab.Show(connDock, DockState.Document);
+                // The panel may be floating somewhere that is no longer on screen
+                FloatingPanelRecovery.MoveIntoViewIfEnabled(this);
                 conTab.Focus();
                 return conTab;
             }

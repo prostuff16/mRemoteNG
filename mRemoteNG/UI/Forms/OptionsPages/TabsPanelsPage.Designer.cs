@@ -43,6 +43,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             this.chkCreateEmptyPanelOnStart = new MrngCheckBox();
             this.txtBoxPanelName = new mRemoteNG.UI.Controls.MrngTextBox();
             this.lblPanelName = new mRemoteNG.UI.Controls.MrngLabel();
+            this.chkMoveOffscreenPanelsIntoView = new MrngCheckBox();
             this.SuspendLayout();
             // 
             // chkAlwaysShowPanelTabs
@@ -172,10 +173,23 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             this.lblPanelName.TabIndex = 9;
             this.lblPanelName.Text = "Panel name:";
             // 
+            // chkMoveOffscreenPanelsIntoView
+            // 
+            this.chkMoveOffscreenPanelsIntoView._mice = MrngCheckBox.MouseState.OUT;
+            this.chkMoveOffscreenPanelsIntoView.AutoSize = true;
+            this.chkMoveOffscreenPanelsIntoView.Font = new System.Drawing.Font("Segoe UI", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.chkMoveOffscreenPanelsIntoView.Location = new System.Drawing.Point(3, 255);
+            this.chkMoveOffscreenPanelsIntoView.Name = "chkMoveOffscreenPanelsIntoView";
+            this.chkMoveOffscreenPanelsIntoView.Size = new System.Drawing.Size(346, 17);
+            this.chkMoveOffscreenPanelsIntoView.TabIndex = 10;
+            this.chkMoveOffscreenPanelsIntoView.Text = "Automatically move off-screen floating panels back into view";
+            this.chkMoveOffscreenPanelsIntoView.UseVisualStyleBackColor = true;
+            // 
             // TabsPanelsPage
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.Controls.Add(this.chkMoveOffscreenPanelsIntoView);
             this.Controls.Add(this.lblPanelName);
             this.Controls.Add(this.txtBoxPanelName);
             this.Controls.Add(this.chkCreateEmptyPanelOnStart);
@@ -204,5 +218,6 @@ namespace mRemoteNG.UI.Forms.OptionsPages
         private MrngCheckBox chkCreateEmptyPanelOnStart;
         private Controls.MrngTextBox txtBoxPanelName;
         private Controls.MrngLabel lblPanelName;
+        private MrngCheckBox chkMoveOffscreenPanelsIntoView;
     }
 }
