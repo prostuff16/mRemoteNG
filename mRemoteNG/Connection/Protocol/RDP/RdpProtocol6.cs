@@ -1,5 +1,7 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Timers;
@@ -37,6 +39,33 @@ namespace mRemoteNG.Connection.Protocol.RDP
         private readonly FrmMain _frmMain = FrmMain.Default;
         protected virtual RdpVersion RdpProtocolVersion => RdpVersion.Rdc6;
         private AxHost AxHost => (AxHost)Control;
+
+        private static readonly HashSet<RdpProtocol6> LiveSessions = new HashSet<RdpProtocol6>();
+
+        /// <summary>
+        /// True if any open RDP session is currently showing in the ActiveX control's full screen window.
+        /// </summary>
+        internal static bool AnySessionInFullscreen()
+        {
+            RdpProtocol6[] sessions;
+            lock (LiveSessions)
+                sessions = LiveSessions.ToArray();
+
+            foreach (var session in sessions)
+            {
+                try
+                {
+                    if (session._rdpClient != null && session._rdpClient.FullScreen)
+                        return true;
+                }
+                catch
+                {
+                    // the control may already be gone
+                }
+            }
+
+            return false;
+        }
 
         #region Properties
 
@@ -123,6 +152,8 @@ namespace mRemoteNG.Connection.Protocol.RDP
 
                 _rdpVersion = new Version(_rdpClient.Version);
                 SetRdpClientProperties();
+                lock (LiveSessions)
+                    LiveSessions.Add(this);
                 return true;
             }
             catch (Exception ex)
@@ -195,6 +226,13 @@ namespace mRemoteNG.Connection.Protocol.RDP
                 Runtime.MessageCollector.AddExceptionStackTrace(Language.RdpDisconnectFailed, ex);
                 Close();
             }
+        }
+
+        public override void Close()
+        {
+            lock (LiveSessions)
+                LiveSessions.Remove(this);
+            base.Close();
         }
 
         public void ToggleFullscreen()
