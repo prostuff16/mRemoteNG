@@ -1,5 +1,6 @@
 ﻿using mRemoteNG.Properties;
 using mRemoteNG.Resources.Language;
+using mRemoteNG.UI.Panels;
 
 namespace mRemoteNG.UI.Forms.OptionsPages
 {
@@ -33,6 +34,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart.Text = Language.CreateEmptyPanelOnStartUp;
             lblPanelName.Text = $@"{Language.PanelName}:";
             chkSendToScreenRdpFullscreen.Text = Language.SendToScreenUsesRdpFullscreen;
+            chkMoveOffscreenPanelsIntoView.Text = Language.MoveOffscreenPanelsIntoView;
         }
 
         public override void LoadSettings()
@@ -48,6 +50,7 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             chkCreateEmptyPanelOnStart.Checked = Settings.Default.CreateEmptyPanelOnStartUp;
             txtBoxPanelName.Text = Settings.Default.StartUpPanelName;
             chkSendToScreenRdpFullscreen.Checked = Settings.Default.SendToScreenRdpFullscreen;
+            chkMoveOffscreenPanelsIntoView.Checked = Settings.Default.MoveOffscreenPanelsIntoView;
             UpdatePanelNameTextBox();
         }
 
@@ -68,6 +71,10 @@ namespace mRemoteNG.UI.Forms.OptionsPages
             Settings.Default.CreateEmptyPanelOnStartUp = chkCreateEmptyPanelOnStart.Checked;
             Settings.Default.StartUpPanelName = txtBoxPanelName.Text;
             Settings.Default.SendToScreenRdpFullscreen = chkSendToScreenRdpFullscreen.Checked;
+
+            Settings.Default.MoveOffscreenPanelsIntoView = chkMoveOffscreenPanelsIntoView.Checked;
+            // Rescue anything that is already lost as soon as the option is turned on
+            FloatingPanelRecovery.MoveOffscreenWindowsIntoViewIfEnabled(FrmMain.Default.pnlDock);
         }
 
         private void UpdatePanelNameTextBox()
