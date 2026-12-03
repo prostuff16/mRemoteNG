@@ -1,4 +1,7 @@
-﻿using System.Windows.Forms;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows.Forms;
 using mRemoteNG.App;
 using mRemoteNG.Themes;
 using mRemoteNG.UI.Panels;
@@ -9,9 +12,18 @@ namespace mRemoteNG.UI.Forms
     public partial class FrmChoosePanel
     {
         private readonly PanelAdder _panelAdder;
+        private readonly string _preferredPanel;
+        private readonly bool _canSaveToConnection;
 
-        public FrmChoosePanel()
+        /// <param name="preferredPanel">Panel to preselect, normally the connection's configured panel.</param>
+        /// <param name="canSaveToConnection">
+        /// Shows the "save as this connection's panel" checkbox. Only pass true for connections that are
+        /// stored in the connection tree (not quick connects, PuTTY sessions or external tools).
+        /// </param>
+        public FrmChoosePanel(string preferredPanel = null, bool canSaveToConnection = false)
         {
+            _preferredPanel = preferredPanel;
+            _canSaveToConnection = canSaveToConnection;
             InitializeComponent();
             Icon = Resources.ImageConverter.GetImageAsIcon(Properties.Resources.Panel_16x);
             _panelAdder = new PanelAdder();
@@ -23,17 +35,35 @@ namespace mRemoteNG.UI.Forms
             set => cbPanels.SelectedItem = value;
         }
 
+        /// <summary>True when the user asked to store the chosen panel in the connection's config.</summary>
+        public bool SaveAsConnectionPanel => _canSaveToConnection && chkSaveAsConnectionPanel.Checked;
+
         private void frmChoosePanel_Load(object sender, System.EventArgs e)
         {
             ApplyLanguage();
             ApplyTheme();
             AddAvailablePanels();
+            SetUpSaveAsConnectionPanel();
+        }
+
+        private void SetUpSaveAsConnectionPanel()
+        {
+            chkSaveAsConnectionPanel.Checked = false;
+            if (_canSaveToConnection) return;
+
+            // Nothing to save to: hide the checkbox and close the gap it leaves
+            chkSaveAsConnectionPanel.Visible = false;
+            var gap = chkSaveAsConnectionPanel.Bottom - cbPanels.Bottom;
+            btnOK.Top -= gap;
+            btnNew.Top -= gap;
+            ClientSize = new System.Drawing.Size(ClientSize.Width, ClientSize.Height - gap);
         }
 
         private void ApplyLanguage()
         {
             btnOK.Text = Language._Ok;
             lblDescription.Text = Language.SelectPanel;
+            chkSaveAsConnectionPanel.Text = Language.SaveAsConnectionPanel;
             btnNew.Text = Language._New;
             Text = Language.TitleSelectPanel;
         }
@@ -53,14 +83,14 @@ namespace mRemoteNG.UI.Forms
         {
             cbPanels.Items.Clear();
 
-            for (var i = 0; i <= Runtime.WindowList.Count - 1; i++)
-            {
-                cbPanels.Items.Add(Runtime.WindowList[i].Text.Replace("&&", "&"));
-            }
+            foreach (var panelName in GetPanelNames())
+                cbPanels.Items.Add(panelName);
 
             if (cbPanels.Items.Count > 0)
             {
-                cbPanels.SelectedItem = cbPanels.Items[0];
+                cbPanels.SelectedItem = !string.IsNullOrEmpty(_preferredPanel) && cbPanels.Items.Contains(_preferredPanel)
+                    ? _preferredPanel
+                    : cbPanels.Items[0];
                 cbPanels.Enabled = true;
                 btnOK.Enabled = true;
             }
@@ -69,6 +99,40 @@ namespace mRemoteNG.UI.Forms
                 cbPanels.Enabled = false;
                 btnOK.Enabled = false;
             }
+        }
+
+        /// <summary>
+        /// Open panels first, then panels referenced by connections in the tree (which
+        /// will be created on OK), so the list isn't empty when no panel is open yet.
+        /// </summary>
+        private IEnumerable<string> GetPanelNames()
+        {
+            var names = new List<string>();
+
+            void AddName(string name)
+            {
+                if (string.IsNullOrWhiteSpace(name)) return;
+                if (names.Contains(name, StringComparer.Ordinal)) return;
+                names.Add(name);
+            }
+
+            for (var i = 0; i <= Runtime.WindowList.Count - 1; i++)
+                AddName(Runtime.WindowList[i].Text.Replace("&&", "&"));
+
+            AddName(_preferredPanel);
+
+            var knownPanels = Runtime.ConnectionsService?.ConnectionTreeModel?.GetRecursiveChildList()
+                                     .Select(c => c.Panel)
+                                     .Where(p => !string.IsNullOrWhiteSpace(p))
+                                     .Distinct(StringComparer.Ordinal)
+                                     .OrderBy(p => p, StringComparer.CurrentCultureIgnoreCase)
+                              ?? Enumerable.Empty<string>();
+            foreach (var panel in knownPanels)
+                AddName(panel);
+
+            AddName(Language.General);
+
+            return names;
         }
 
         private void btnNew_Click(object sender, System.EventArgs e)
